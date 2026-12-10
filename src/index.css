@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@theme{--color-navy:#071426;--color-blue2:#102A43;--color-accent:#168BFF;--color-soft:#F4F7FB;--color-ink:#172033;--font-sans:Inter,"Hind Siliguri",sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{color:var(--color-ink);background:#fff}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
