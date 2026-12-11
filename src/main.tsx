@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Cctv, MessageCircle, Menu, X, Wrench, BadgeCheck, Headset, ThumbsUp, MapPin } from "lucide-react";
 import { text, type Lang } from "./content";
+import Products from "./Products";
 import "./index.css";
 
 const phone = (import.meta.env.VITE_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
@@ -12,6 +13,17 @@ function App() {
   });
   const [open, setOpen] = useState(false);
   const t = text[lang];
+  const [route, setRoute] = useState(location.hash);
+  useEffect(() => {
+    const change = () => setRoute(location.hash);
+    addEventListener("hashchange", change);
+    return () => removeEventListener("hashchange", change);
+  }, []);
+  const shop = route === "#products" || route.startsWith("#product/");
+  useEffect(() => {
+    if (shop) window.scrollTo(0, 0);
+    else if (route) document.getElementById(route.slice(1))?.scrollIntoView();
+  }, [route, shop]);
   useEffect(() => {
     document.documentElement.lang = lang;
     try { localStorage.setItem("lang", lang); } catch {}
@@ -24,6 +36,7 @@ function App() {
   const links = ["#home", "#services", "#contact"].map((href, i) => (
     <a key={href} href={href} onClick={() => setOpen(false)} className="py-2 hover:text-accent">{t.nav[i]}</a>
   ));
+  links.splice(1, 0, <a key="products" href="#products" onClick={() => setOpen(false)} className="py-2 hover:text-accent">{lang === "bn" ? "পণ্য" : "Products"}</a>);
   const icons = [Wrench, BadgeCheck, Headset, ThumbsUp];
   const btn = "rounded-lg px-5 py-3 font-semibold transition";
 
@@ -45,6 +58,7 @@ function App() {
       </header>
 
       <main>
+        {shop ? <Products key={route} lang={lang} id={route.split("/")[1]} wa={wa} /> : <>
         {/* public/hero.jpg রাখলে ব্যাকগ্রাউন্ডে দেখাবে */}
         <section id="home" className="bg-navy bg-cover bg-center px-4 py-12 text-white"
           style={{ backgroundImage: "linear-gradient(#071426cc,#102A43dd),url(/hero.jpg)" }}>
@@ -55,7 +69,7 @@ function App() {
             <h1 className="max-w-3xl text-3xl font-bold leading-snug md:text-5xl md:leading-snug">{t.title}</h1>
             <p className="mt-4 max-w-xl text-white/80">{t.sub}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button onClick={() => wa(t.shop)} className={`${btn} bg-accent hover:brightness-110`}>{t.shop}</button>
+              <button onClick={() => { location.hash = "products"; }} className={`${btn} bg-accent hover:brightness-110`}>{t.shop}</button>
               <button onClick={() => wa(t.book)} className={`${btn} border border-white/50 hover:bg-white/10`}>{t.book}</button>
             </div>
           </div>
@@ -80,6 +94,7 @@ function App() {
             </ul>
           </div>
         </section>
+        </>}
       </main>
 
       <footer id="contact" className="bg-navy px-4 py-10 pb-24 text-white">
